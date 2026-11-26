@@ -1,22 +1,30 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useInView } from 'framer-motion'
 import { SectionLabel, MaskLines, Reveal } from './Motion'
 import Icon from './Icons'
 
 // City marker positions follow the supplied coverage-map reference.
+// Exactly 16 locations matching the Klang Valley geographical arrangement.
 const cities = [
-  { name: 'Cheras', ring: 0.15, bearing: 90, dot: 'bg-sun' },
+  // INNER RADAR AREA
+  { name: 'Ampang', ring: 0.38, bearing: 312, dot: 'bg-sun' },
+  { name: 'Kuala Lumpur', ring: 0.38, bearing: 35, dot: 'bg-hot' },
+  { name: 'Cheras', ring: 0.26, bearing: 96, dot: 'bg-sun' },
+  { name: 'Puchong', ring: 0.49, bearing: 136, dot: 'bg-volt' },
+  { name: 'Bukit Jalil', ring: 0.50, bearing: 180, dot: 'bg-hot' },
+  { name: 'Sunway', ring: 0.42, bearing: 224, dot: 'bg-hot' },
+  { name: 'Shah Alam', ring: 0.46, bearing: 270, dot: 'bg-sun' },
 
-  { name: 'Kuala Lumpur', ring: 0.38, bearing: 350, dot: 'bg-hot' },
-  { name: 'Ampang', ring: 0.75, bearing: 340, dot: 'bg-sun' },
-
-  { name: 'Petaling Jaya', ring: 0.5, bearing: 201, dot: 'bg-sun' },
-  { name: 'Sunway', ring: 0.46, bearing: 240, dot: 'bg-hot' },
-  { name: 'Subang', ring: 0.78, bearing: 245, dot: 'bg-sun' },
-  { name: 'Puchong', ring: 0.72, bearing: 95, dot: 'bg-volt' },
-
-  { name: 'Shah Alam', ring: 0.58, bearing: 279, dot: 'bg-sun' },
-  { name: 'Cyberjaya', ring: 0.63, bearing: 140, dot: 'bg-hot' },
-  { name: 'Klang', ring: 0.82, bearing: 284, dot: 'bg-sun' },
+  // OUTER RADAR AREA
+  { name: 'Rawang', ring: 0.76, bearing: 338, dot: 'bg-sun' },
+  { name: 'Batu Caves', ring: 0.78, bearing: 25, dot: 'bg-sun' },
+  { name: 'Damansara', ring: 0.80, bearing: 304, dot: 'bg-sun' },
+  { name: 'Klang', ring: 0.86, bearing: 270, dot: 'bg-sun' },
+  { name: 'Subang', ring: 0.76, bearing: 228, dot: 'bg-sun' },
+  { name: 'Putrajaya', ring: 0.78, bearing: 152, dot: 'bg-hot' },
+  { name: 'Cyberjaya', ring: 0.84, bearing: 188, dot: 'bg-hot' },
+  { name: 'Kajang', ring: 0.80, bearing: 86, dot: 'bg-sun' },
+  { name: 'Bangi', ring: 0.82, bearing: 116, dot: 'bg-volt' },
 ]
 
 const radarParticles = Array.from({ length: 160 }, (_, i) => {
@@ -67,64 +75,72 @@ function toScreen(bearing, ring) {
 }
 
 function Radar() {
-  // CSS starts these compositor-only animations during page load, avoiding a viewport-entry activation burst.
+  const containerRef = useRef(null)
+  const isInView = useInView(containerRef, { margin: '150px 0px', amount: 0.05 })
+  const [isTabVisible, setIsTabVisible] = useState(true)
+
+  useEffect(() => {
+    const handleVisibility = () => {
+      setIsTabVisible(document.visibilityState !== 'hidden')
+    }
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => document.removeEventListener('visibilitychange', handleVisibility)
+  }, [])
+
+  const isPaused = !isInView || !isTabVisible
+
   // 4 Concentric circles radiating outward from Sunway Visio Tower
   const rings = [0.22, 0.44, 0.64, 0.82]
 
   return (
-    <div className="relative mx-auto aspect-square w-[94%] max-w-[620px] select-none sm:w-full">
+    <div
+      ref={containerRef}
+      className={`relative mx-auto aspect-square w-[94%] max-w-[620px] select-none sm:w-full ${
+        isPaused ? 'sonar-paused' : ''
+      }`}
+    >
       {/* 4 Concentric distance rings radiating from Cheras HQ */}
       {rings.map((r) => (
         <span
           key={r}
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-white/20"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-sun/30 transition-opacity duration-500"
           style={{ width: `${r * 100}%`, height: `${r * 100}%` }}
         />
       ))}
 
-      {/* Radar sweeping beam animation */}
-      <div
-        className="coverage-radar-sweep pointer-events-none absolute inset-0 rounded-full"
-        style={{ background: 'conic-gradient(from 0deg, rgba(244,188,33,.28), transparent 22%)' }}
-      />
-
       {/* Static particles preserve the radar texture without rotating a large high-DPI canvas. */}
       <RadarParticles />
 
-      {/* Center Location Map Pin with pulsing radar glow */}
+      {/* Expanding Sonar Pulse Waves (expanding circle by circle from center) */}
+      <span className="coverage-sonar-pulse-wave" />
+      <span className="coverage-sonar-pulse-echo" />
+
+      {/* Center Location Map Pin with sonar activation glow */}
       <div className="absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2">
-        <span className="coverage-radar-ping absolute inset-0 rounded-full bg-sun/60" />
+        <span className="coverage-radar-pulse absolute inset-0 rounded-full bg-sun/60" />
         <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-sun text-ink shadow-[0_0_24px_rgba(244,188,33,0.7)] sm:h-12 sm:w-12 sm:shadow-[0_0_30px_rgba(244,188,33,0.7)]">
           <Icon name="pin" className="h-4 w-4 sm:h-5 sm:w-5" />
         </span>
       </div>
 
-      {/* Cities placed to match the supplied coverage-map reference */}
+      {/* Cities placed to match the supplied coverage-map reference with sequential sonar discovery */}
       {cities.map((city) => {
         const { x, y } = toScreen(city.bearing, city.ring)
+        const cityKey = city.name.toLowerCase().replace(/\s+/g, '-')
 
         return (
           <div
             key={city.name}
-            className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 ${
-              city.name === 'Cheras'
-                ? 'left-[calc(57.5%+28px)] top-1/2 max-[391px]:top-[calc(50%-28px)] sm:left-[calc(57.5%+32px)] lg:left-[calc(57.5%+48px)] lg:top-[calc(50%-12px)] xl:left-[57.5%] xl:top-1/2'
-                : ''
-            }`}
+            className={`sonar-city-${cityKey} absolute z-10`}
             style={{
-              left: city.name === 'Cheras' ? undefined : `${x}%`,
-              top: city.name === 'Cheras' ? undefined : `${y}%`,
+              left: `${x}%`,
+              top: `${y}%`,
             }}
           >
-            <span className="flex items-center gap-1 rounded-full bg-steel/95 px-1.5 py-1 text-[8px] font-bold text-white shadow-lg ring-1 ring-white/20 transition-all duration-300 hover:scale-105 hover:ring-sun/60 sm:gap-2 sm:whitespace-nowrap sm:px-3.5 sm:py-1.5 sm:text-xs">
-              <span className={`h-1 w-1 shrink-0 rounded-full sm:h-2 sm:w-2 ${city.dot}`} />
-              <span className="text-center font-display leading-[1.05] tracking-tight uppercase text-white sm:text-left">
-                {city.name.split(' ').map((word, wordIndex, words) => (
-                  <span key={word} className="block sm:inline">
-                    {word}
-                    {wordIndex < words.length - 1 && <span className="hidden sm:inline"> </span>}
-                  </span>
-                ))}
+            <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0D0E12] px-2 py-0.5 text-[9px] font-bold text-white shadow-lg ring-1 ring-white/25 transition-all duration-300 hover:scale-105 hover:ring-sun/70 sm:gap-2 sm:px-3 sm:py-1 sm:text-[11px] md:text-xs">
+              <span className={`h-1.5 w-1.5 shrink-0 rounded-full sm:h-2 sm:w-2 ${city.dot}`} />
+              <span className="font-display font-bold leading-none tracking-[0.05em] uppercase text-white">
+                {city.name}
               </span>
             </span>
           </div>

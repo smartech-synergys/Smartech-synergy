@@ -121,30 +121,489 @@ main:focus {
 }
 
 /* Problems we solve — editorial card composition */
-/* Coverage radar: pre-composited from page load so motion never starts mid-scroll. */
-.coverage-radar-sweep {
-  transform: translateZ(0);
-  transform-origin: 50% 50%;
+/* ========================================================
+   PREMIUM SUBMARINE SONAR RADAR ANIMATION
+   1. Radar activates with subtle center acoustic pulse.
+   2. All 16 city labels begin hidden.
+   3. Clockwise golden sonar beam sweeps smoothly from 12 o'clock (0° -> 360°).
+   4. Each city is detected as the beam reaches its exact bearing angle.
+   5. Subtle, refined scale-and-opacity detection effect.
+   6. All 16 cities remain visible together briefly after complete 360° scan.
+   7. Smooth fade-out and seamless repeating reset.
+   Cycle: 10.0s | Sweep: 0-72% (7.2s) | All-Visible Hold: 72-86% | Reset: 86-100%
+   ======================================================== */
+
+/* Centre HQ Pin Acoustic Sonar Ping */
+.coverage-radar-pulse {
+  animation: sonar-centre-activation 14.5s cubic-bezier(0.1, 0.8, 0.2, 1) infinite;
+}
+
+@keyframes sonar-centre-activation {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  4.0% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+  4.1%, 100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* Expanding Concentric Sonar Pulse Wave (Clean, crisp line wave without blurry background light haze) */
+.coverage-sonar-pulse-wave {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: width, height, opacity;
+  animation: sonar-pulse-wave 14.5s cubic-bezier(0.18, 0.55, 0.32, 1) infinite;
+}
+
+@keyframes sonar-pulse-wave {
+  0% {
+    width: 0%;
+    height: 0%;
+    opacity: 0.95;
+    border: 1.5px solid rgba(244, 188, 33, 0.9);
+  }
+  48.3% {
+    /* Reaches final circle (Klang at ring 0.86) */
+    width: 88%;
+    height: 88%;
+    opacity: 0.8;
+    border: 1.5px solid rgba(244, 188, 33, 0.8);
+  }
+  53.0% {
+    width: 92%;
+    height: 92%;
+    opacity: 0;
+    border: 1.5px solid rgba(244, 188, 33, 0);
+  }
+  100% {
+    width: 0%;
+    height: 0%;
+    opacity: 0;
+  }
+}
+
+/* Base typography safeguards for all city labels */
+[class*="sonar-city-"] {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
   backface-visibility: hidden;
-  will-change: transform;
-}
-.coverage-radar-sweep { animation: coverage-radar-spin 6s linear infinite; }
-.coverage-radar-ping {
-  animation: coverage-radar-ping 1s cubic-bezier(0, 0, .2, 1) infinite;
   will-change: transform, opacity;
+  transform: translate(-50%, -50%);
 }
-@keyframes coverage-radar-spin {
-  from { transform: translateZ(0) rotate(0deg); }
-  to { transform: translateZ(0) rotate(360deg); }
+
+/* Cheras (ring: 0.26) — Fade-in: 4.1%-9.7% (0.6s-1.40s) | Hold | Fade-out: 48.3%-54.1% (7.0s-7.85s) */
+.sonar-city-cheras {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.96);
+  animation: sonar-detect-cheras 14.5s ease-in-out infinite;
 }
-@keyframes coverage-radar-ping {
-  75%, 100% { transform: scale(2); opacity: 0; }
+
+@keyframes sonar-detect-cheras {
+  0%, 4.1% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  9.7%, 48.3% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  54.1%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
 }
+
+/* Ampang (ring: 0.38) — Fade-in: 7.6%-13.1% (1.1s-1.90s) | Hold | Fade-out: 51.0%-56.9% (7.4s-8.25s) */
+.sonar-city-ampang {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.96);
+  animation: sonar-detect-ampang 14.5s ease-in-out infinite;
+}
+
+@keyframes sonar-detect-ampang {
+  0%, 7.6% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  13.1%, 51.0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  56.9%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+
+/* Kuala Lumpur (ring: 0.38) — Fade-in: 10.3%-15.9% (1.5s-2.30s) | Hold | Fade-out: 53.8%-59.7% (7.8s-8.65s) */
+.sonar-city-kuala-lumpur {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.96);
+  animation: sonar-detect-kuala-lumpur 14.5s ease-in-out infinite;
+}
+
+@keyframes sonar-detect-kuala-lumpur {
+  0%, 10.3% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  15.9%, 53.8% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  59.7%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+
+/* Sunway (ring: 0.42) — Fade-in: 13.8%-19.3% (2.0s-2.80s) | Hold | Fade-out: 56.6%-62.4% (8.2s-9.05s) */
+.sonar-city-sunway {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.96);
+  animation: sonar-detect-sunway 14.5s ease-in-out infinite;
+}
+
+@keyframes sonar-detect-sunway {
+  0%, 13.8% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  19.3%, 56.6% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  62.4%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+
+/* Shah Alam (ring: 0.46) — Fade-in: 17.2%-22.8% (2.5s-3.30s) | Hold | Fade-out: 59.3%-65.2% (8.6s-9.45s) */
+.sonar-city-shah-alam {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.96);
+  animation: sonar-detect-shah-alam 14.5s ease-in-out infinite;
+}
+
+@keyframes sonar-detect-shah-alam {
+  0%, 17.2% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  22.8%, 59.3% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  65.2%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+
+/* Puchong (ring: 0.49) — Fade-in: 20.7%-26.2% (3.0s-3.80s) | Hold | Fade-out: 62.1%-67.9% (9.0s-9.85s) */
+.sonar-city-puchong {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.96);
+  animation: sonar-detect-puchong 14.5s ease-in-out infinite;
+}
+
+@keyframes sonar-detect-puchong {
+  0%, 20.7% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  26.2%, 62.1% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  67.9%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+
+/* Bukit Jalil (ring: 0.5) — Fade-in: 24.1%-29.7% (3.5s-4.30s) | Hold | Fade-out: 64.8%-70.7% (9.4s-10.25s) */
+.sonar-city-bukit-jalil {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.96);
+  animation: sonar-detect-bukit-jalil 14.5s ease-in-out infinite;
+}
+
+@keyframes sonar-detect-bukit-jalil {
+  0%, 24.1% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  29.7%, 64.8% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  70.7%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+
+/* Subang (ring: 0.76) — Fade-in: 28.3%-33.8% (4.1s-4.90s) | Hold | Fade-out: 67.6%-73.4% (9.8s-10.65s) */
+.sonar-city-subang {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.96);
+  animation: sonar-detect-subang 14.5s ease-in-out infinite;
+}
+
+@keyframes sonar-detect-subang {
+  0%, 28.3% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  33.8%, 67.6% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  73.4%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+
+/* Rawang (ring: 0.76) — Fade-in: 31.7%-37.2% (4.6s-5.40s) | Hold | Fade-out: 70.3%-76.2% (10.2s-11.05s) */
+.sonar-city-rawang {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.96);
+  animation: sonar-detect-rawang 14.5s ease-in-out infinite;
+}
+
+@keyframes sonar-detect-rawang {
+  0%, 31.7% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  37.2%, 70.3% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  76.2%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+
+/* Batu Caves (ring: 0.78) — Fade-in: 34.5%-40.0% (5.0s-5.80s) | Hold | Fade-out: 73.1%-79.0% (10.6s-11.45s) */
+.sonar-city-batu-caves {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.96);
+  animation: sonar-detect-batu-caves 14.5s ease-in-out infinite;
+}
+
+@keyframes sonar-detect-batu-caves {
+  0%, 34.5% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  40.0%, 73.1% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  79.0%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+
+/* Putrajaya (ring: 0.78) — Fade-in: 37.2%-42.8% (5.4s-6.20s) | Hold | Fade-out: 75.9%-81.7% (11.0s-11.85s) */
+.sonar-city-putrajaya {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.96);
+  animation: sonar-detect-putrajaya 14.5s ease-in-out infinite;
+}
+
+@keyframes sonar-detect-putrajaya {
+  0%, 37.2% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  42.8%, 75.9% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  81.7%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+
+/* Damansara (ring: 0.8) — Fade-in: 40.0%-45.5% (5.8s-6.60s) | Hold | Fade-out: 78.6%-84.5% (11.4s-12.25s) */
+.sonar-city-damansara {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.96);
+  animation: sonar-detect-damansara 14.5s ease-in-out infinite;
+}
+
+@keyframes sonar-detect-damansara {
+  0%, 40.0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  45.5%, 78.6% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  84.5%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+
+/* Kajang (ring: 0.8) — Fade-in: 42.8%-48.3% (6.2s-7.00s) | Hold | Fade-out: 81.4%-87.2% (11.8s-12.65s) */
+.sonar-city-kajang {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.96);
+  animation: sonar-detect-kajang 14.5s ease-in-out infinite;
+}
+
+@keyframes sonar-detect-kajang {
+  0%, 42.8% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  48.3%, 81.4% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  87.2%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+
+/* Bangi (ring: 0.82) — Fade-in: 44.8%-50.3% (6.5s-7.30s) | Hold | Fade-out: 84.1%-90.0% (12.2s-13.05s) */
+.sonar-city-bangi {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.96);
+  animation: sonar-detect-bangi 14.5s ease-in-out infinite;
+}
+
+@keyframes sonar-detect-bangi {
+  0%, 44.8% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  50.3%, 84.1% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  90.0%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+
+/* Cyberjaya (ring: 0.84) — Fade-in: 46.9%-52.4% (6.8s-7.60s) | Hold | Fade-out: 86.9%-92.8% (12.6s-13.45s) */
+.sonar-city-cyberjaya {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.96);
+  animation: sonar-detect-cyberjaya 14.5s ease-in-out infinite;
+}
+
+@keyframes sonar-detect-cyberjaya {
+  0%, 46.9% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  52.4%, 86.9% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  92.8%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+
+/* Klang (ring: 0.86) — Fade-in: 48.3%-53.8% (7.0s-7.80s) | Hold | Fade-out: 89.7%-95.5% (13.0s-13.85s) */
+.sonar-city-klang {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.96);
+  animation: sonar-detect-klang 14.5s ease-in-out infinite;
+}
+
+@keyframes sonar-detect-klang {
+  0%, 48.3% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  53.8%, 89.7% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  95.5%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+
+/* Off-screen and tab visibility performance pause */
+.sonar-paused .coverage-sonar-pulse-wave,
+.sonar-paused .coverage-radar-pulse,
+.sonar-paused .sonar-city-cheras,
+.sonar-paused .sonar-city-ampang,
+.sonar-paused .sonar-city-kuala-lumpur,
+.sonar-paused .sonar-city-sunway,
+.sonar-paused .sonar-city-shah-alam,
+.sonar-paused .sonar-city-puchong,
+.sonar-paused .sonar-city-bukit-jalil,
+.sonar-paused .sonar-city-subang,
+.sonar-paused .sonar-city-rawang,
+.sonar-paused .sonar-city-batu-caves,
+.sonar-paused .sonar-city-putrajaya,
+.sonar-paused .sonar-city-damansara,
+.sonar-paused .sonar-city-kajang,
+.sonar-paused .sonar-city-bangi,
+.sonar-paused .sonar-city-cyberjaya,
+.sonar-paused .sonar-city-klang {
+  animation-play-state: paused !important;
+}
+
+/* Accessibility: respect user prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
-  .coverage-radar-sweep,
-  .coverage-radar-ping {
-    animation: none;
-    will-change: auto;
+  .coverage-sonar-pulse-wave,
+  .coverage-radar-pulse,
+  .sonar-city-cheras,
+  .sonar-city-ampang,
+  .sonar-city-kuala-lumpur,
+  .sonar-city-sunway,
+  .sonar-city-shah-alam,
+  .sonar-city-puchong,
+  .sonar-city-bukit-jalil,
+  .sonar-city-subang,
+  .sonar-city-rawang,
+  .sonar-city-batu-caves,
+  .sonar-city-putrajaya,
+  .sonar-city-damansara,
+  .sonar-city-kajang,
+  .sonar-city-bangi,
+  .sonar-city-cyberjaya,
+  .sonar-city-klang {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: translate(-50%, -50%) scale(1) !important;
+    filter: none !important;
+    will-change: auto !important;
+  }
+  .coverage-sonar-pulse-wave {
+    display: none !important;
   }
 }
 
