@@ -95,7 +95,7 @@ function Radar() {
   return (
     <div
       ref={containerRef}
-      className={`relative mx-auto aspect-square w-[94%] max-w-[620px] select-none sm:w-full ${
+      className={`relative mx-auto aspect-square w-full max-w-[620px] select-none ${
         isPaused ? 'sonar-paused' : ''
       }`}
     >
@@ -118,8 +118,8 @@ function Radar() {
       {/* Center Location Map Pin with sonar activation glow */}
       <div className="absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2">
         <span className="coverage-radar-pulse absolute inset-0 rounded-full bg-sun/60" />
-        <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-sun text-ink shadow-[0_0_24px_rgba(244,188,33,0.7)] sm:h-12 sm:w-12 sm:shadow-[0_0_30px_rgba(244,188,33,0.7)]">
-          <Icon name="pin" className="h-4 w-4 sm:h-5 sm:w-5" />
+        <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-sun text-ink shadow-[0_0_20px_rgba(244,188,33,0.7)] sm:h-12 sm:w-12 sm:shadow-[0_0_30px_rgba(244,188,33,0.7)]">
+          <Icon name="pin" className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
         </span>
       </div>
 
@@ -137,9 +137,9 @@ function Radar() {
               top: `${y}%`,
             }}
           >
-            <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0D0E12] px-2 py-0.5 text-[9px] font-bold text-white shadow-lg ring-1 ring-white/25 transition-all duration-300 hover:scale-105 hover:ring-sun/70 sm:gap-2 sm:px-3 sm:py-1 sm:text-[11px] md:text-xs">
-              <span className={`h-1.5 w-1.5 shrink-0 rounded-full sm:h-2 sm:w-2 ${city.dot}`} />
-              <span className="font-display font-bold leading-none tracking-[0.05em] uppercase text-white">
+            <span className="flex items-center gap-1 whitespace-nowrap rounded-full bg-[#0D0E12] px-1.5 py-[3px] text-[6.5px] min-[375px]:text-[7px] min-[414px]:text-[7.5px] font-bold text-white shadow-lg ring-1 ring-white/25 transition-all duration-300 hover:scale-105 hover:ring-sun/70 sm:gap-2 sm:px-3 sm:py-1 sm:text-[11px] md:text-xs">
+              <span className={`h-1 w-1 shrink-0 rounded-full sm:h-2 sm:w-2 ${city.dot}`} />
+              <span className="font-display font-bold leading-none tracking-[0.02em] sm:tracking-[0.05em] uppercase text-white">
                 {city.name}
               </span>
             </span>
