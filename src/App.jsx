@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import Lenis from 'lenis'
-import { Preloader, Hud, Nav, Cursor } from './components/Chrome'
+import { Preloader, Nav, Cursor } from './components/Chrome'
 import Hero from './components/Hero'
 import MarqueeBand from './components/Marquee'
 import About from './components/About'
@@ -88,7 +88,6 @@ export default function App() {
       </a>
       <Preloader onDone={onDone} />
       <Cursor performanceLite={performanceLite} />
-      <Hud performanceLite={performanceLite} />
       <Nav lenis={lenis} />
       <main id="main-content" tabIndex="-1">
         <Hero ready={ready} lenis={lenis} performanceLite={performanceLite} />
